@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>成仏RAP</title>
+  <style>
+    :root {
+      --ink: #1a1a2e;
+      --paper: #f5f0e8;
+      --sumi: #2d2d2d;
+      --gold: #c9a84c;
+      --red: #c0392b;
+      --mist: #e8e0d0;
+      --zen-green: #4a7c59;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ヘッダー */
+    header {
+      width: 100%;
+      text-align: center;
+      padding: 32px 16px 16px;
+      background: var(--ink);
+      color: var(--paper);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: '卍';
+      position: absolute;
+      font-size: 200px;
+      opacity: 0.04;
+      top: -40px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .title-main {
+      font-size: clamp(36px, 8vw, 64px);
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      text-shadow: 0 0 30px rgba(201,168,76,0.4);
+    }
+
+    .title-sub {
+      font-size: clamp(13px, 3vw, 17px);
+      color: #aaa;
+      margin-top: 6px;
+      letter-spacing: 0.2em;
+    }
+
+    /* メインコンテンツ */
+    main {
+      width: 100%;
+      max-width: 680px;
+      padding: 24px 16px 60px;
+    }
+
+    /* 入力セクション */
+    #input-section {
+      background: white;
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      border: 1px solid var(--mist);
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #888;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .input-heading {
+      font-size: clamp(17px, 4vw, 21px);
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .examples {
+      background: var(--mist);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #666;
+      line-height: 2;
+    }
+
+    .examples strong {
+      display: block;
+      color: #444;
+      margin-bottom: 4px;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+    }
+
+    textarea {
+      width: 100%;
+      height: 130px;
+      border: 2px solid var(--mist);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--ink);
+      background: #fafafa;
+      resize: vertical;
+      transition: border-color 0.2s;
+      line-height: 1.7;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+      background: white;
+    }
+
+    textarea::placeholder { color: #bbb; }
+
+    .btn-primary {
+      display: block;
+      width: 100%;
+      margin-top: 16px;
+      padding: 18px;
+      background: var(--ink);
+      color: var(--gold);
+      font-size: 18px;
+      font-weight: 900;
+      font-family: inherit;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      letter-spacing: 0.15em;
+      transition: transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ローディング */
+    #loading-section {
+      display: none;
+      text-align: center;
+      padding: 60px 24px;
+    }
+
+    .loading-icon {
+      font-size: 64px;
+      animation: spin 3s linear infinite;
+      display: inline-block;
+      margin-bottom: 24px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .loading-msg {
+      font-size: 17px;
+      color: #666;
+      height: 28px;
+      transition: opacity 0.5s;
+    }
+
+    .loading-dots::after {
+      content: '';
+      animation: dots 1.5s infinite;
+    }
+
+    @keyframes dots {
+      0%, 33% { content: ''; }
+      34%, 66% { content: '・・'; }
+      67%, 100% { content: '・・・・'; }
+    }
+
+    /* 結果セクション */
+    #result-section {
+      display: none;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 28px 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      border: 1px solid var(--mist);
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #888;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ラップ歌詞 */
+    .lyrics {
+      font-size: clamp(16px, 3.5vw, 19px);
+      line-height: 2.2;
+      color: var(--sumi);
+      white-space: pre-line;
+      font-weight: 500;
+      border-left: 4px solid var(--gold);
+      padding-left: 20px;
+    }
+
+    /* 再生ボタン */
+    .btn-play {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 20px;
+      padding: 14px 20px;
+      background: var(--mist);
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink);
+      transition: background 0.2s;
+    }
+
+    .btn-play:hover { background: #ddd; }
+    .btn-play.playing { background: var(--ink); color: var(--gold); }
+
+    /* 採点 */
+    .scores-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .score-item {
+      background: var(--mist);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .score-item.full-width { grid-column: 1 / -1; }
+
+    .score-label {
+      font-size: 13px;
+      color: #777;
+      margin-bottom: 6px;
+    }
+
+    .score-value {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .score-value span {
+      font-size: 14px;
+      font-weight: 400;
+      color: #999;
+    }
+
+    .score-bar {
+      height: 6px;
+      background: #ddd;
+      border-radius: 3px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .score-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: var(--gold);
+      transition: width 1s ease-out;
+    }
+
+    .score-fill.high { background: var(--zen-green); }
+    .score-fill.bonno { background: var(--red); }
+
+    /* 称号 */
+    .title-badge {
+      text-align: center;
+      padding: 20px;
+      background: linear-gradient(135deg, var(--ink), #2a2a4a);
+      border-radius: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+
+    .badge-label {
+      font-size: 11px;
+      color: #888;
+      letter-spacing: 0.3em;
+      margin-bottom: 10px;
+    }
+
+    .badge-text {
+      font-size: clamp(18px, 4.5vw, 24px);
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 0 20px rgba(201,168,76,0.5);
+    }
+
+    /* コメント */
+    .comment-text {
+      font-size: 15px;
+      line-height: 1.9;
+      color: #555;
+    }
+
+    /* 一善 */
+    .zen-action {
+      background: linear-gradient(135deg, #f0f8f4, #e8f5ed);
+      border: 2px solid var(--zen-green);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .zen-action .card-title { color: var(--zen-green); }
+
+    .zen-text {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--zen-green);
+      line-height: 1.8;
+    }
+
+    /* モード選択 */
+    .mode-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #888;
+      letter-spacing: 0.1em;
+      margin: 18px 0 10px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .mode-btn {
+      padding: 10px 4px;
+      border: 2px solid var(--mist);
+      border-radius: 10px;
+      background: white;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      color: #999;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+      line-height: 1.4;
+    }
+
+    .mode-btn:hover { border-color: #bbb; color: #555; }
+
+    .mode-btn.active[data-mode="gentle"]  { border-color: #4a90d9; background: #eef5fd; color: #2d6fb0; }
+    .mode-btn.active[data-mode="normal"]  { border-color: var(--gold); background: #fdf8ec; color: #8a6a1a; }
+    .mode-btn.active[data-mode="strict"]  { border-color: #e07b39; background: #fdf0e8; color: #a04a10; }
+    .mode-btn.active[data-mode="dos"]     { border-color: var(--red); background: #fdecea; color: #8b1a1a; }
+
+    /* 結果のモードバッジ */
+    .mode-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .mode-badge.gentle { background: #eef5fd; color: #2d6fb0; }
+    .mode-badge.normal { background: #fdf8ec; color: #8a6a1a; }
+    .mode-badge.strict { background: #fdf0e8; color: #a04a10; }
+    .mode-badge.dos    { background: #fdecea; color: #8b1a1a; }
+
+    /* もう一度ボタン */
+    .btn-retry {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      background: transparent;
+      color: #888;
+      font-size: 15px;
+      font-family: inherit;
+      font-weight: 700;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      cursor: pointer;
+      letter-spacing: 0.1em;
+      transition: all 0.2s;
+    }
+
+    .btn-retry:hover { border-color: var(--ink); color: var(--ink); }
+
+    /* 入力内容表示 */
+    .input-display {
+      font-size: 13px;
+      color: #888;
+      background: var(--mist);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 20px;
+      line-height: 1.7;
+    }
+
+    .input-display strong {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      color: #aaa;
+      margin-bottom: 4px;
+    }
+
+    /* フッター */
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 12px;
+      color: #bbb;
+      letter-spacing: 0.1em;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="title-main">成仏RAP</div>
+  <div class="title-sub">今日のやっちまったを、韻で成仏させよ</div>
+</header>
+
+<main>
+
+  <!-- 入力画面 -->
+  <div id="input-section">
+    <div class="section-label">Step 1</div>
+    <div class="input-heading">今日のあなたの「やっちまった…」を入れてください</div>
+    <div class="examples">
+      <strong>例：</strong>
+      上司の話を聞いているふりをしていた<br>
+      つい後輩に強く言ってしまった<br>
+      コンビニで余計なお菓子を買った<br>
+      返信しなきゃいけないメールを放置した
+    </div>
+    <textarea id="sin-input" placeholder="例：会議中にスマホをいじっていた…"></textarea>
+    <div class="mode-label">住職のキャラクター</div>
+    <div class="mode-grid">
+      <button class="mode-btn active" data-mode="gentle" onclick="selectMode(this)">🌸<br>やさしい</button>
+      <button class="mode-btn" data-mode="normal" onclick="selectMode(this)">🪷<br>普通</button>
+      <button class="mode-btn" data-mode="strict" onclick="selectMode(this)">⚡<br>厳しい</button>
+      <button class="mode-btn" data-mode="dos" onclick="selectMode(this)">🔥<br>ドS</button>
+    </div>
+    <button class="btn-primary" id="generate-btn" onclick="generate()">
+      🪷 成仏ラップにする
+    </button>
+  </div>
+
+  <!-- ローディング -->
+  <div id="loading-section">
+    <div class="loading-icon">🪷</div>
+    <div class="loading-msg" id="loading-msg">
+      <span class="loading-dots">あなたの煩悩を解析中</span>
+    </div>
+  </div>
+
+  <!-- 結果画面 -->
+  <div id="result-section">
+
+    <div class="input-display">
+      <strong>やっちまったこと</strong>
+      <span id="display-input"></span>
+    </div>
+
+    <!-- 称号 -->
+    <div class="title-badge">
+      <div class="badge-label">YOUR TITLE</div>
+      <div class="badge-text" id="result-title">—</div>
+    </div>
+
+    <!-- ラップ歌詞 -->
+    <div class="card">
+      <div class="card-title">🎤 成仏ラップ</div>
+      <div class="lyrics" id="result-lyrics"></div>
+      <button class="btn-play" id="play-btn" onclick="togglePlay()">
+        <span id="play-icon">▶</span>
+        <span id="play-label">合掌して聴く</span>
+      </button>
+    </div>
+
+    <!-- 採点 -->
+    <div class="card">
+      <div class="card-title">📊 煩悩スコア</div>
+      <div class="scores-grid" id="scores-grid"></div>
+    </div>
+
+    <!-- コメント -->
+    <div class="card">
+      <div class="card-title">💬 住職からの一言<span id="result-mode-badge" class="mode-badge"></span></div>
+      <div class="comment-text" id="result-comment"></div>
+    </div>
+
+    <!-- 一善 -->
+    <div class="zen-action">
+      <div class="card-title">🌿 今日の一善</div>
+      <div class="zen-text" id="result-action"></div>
+    </div>
+
+    <button class="btn-retry" onclick="retry()">↩ もう一度成仏する</button>
+  </div>
+
+</main>
+
+<footer>成仏RAP &copy; 2025 — 韻で反省、笑って成仏</footer>
+
+<script>
+  const LOADING_MESSAGES = [
+    'あなたの煩悩を解析中',
+    '反省をビートに変換中',
+    '韻を踏みながら成仏中',
+    '木魚と808を同期中',
+    'ZENエネルギーを充填中',
+    '悟りのフロウを生成中',
+  ];
+
+  let loadingInterval;
+  let speech = null;
+  let isPlaying = false;
+  let currentLyrics = '';
+  let selectedMode = 'gentle';
+
+  const MODE_LABELS = {
+    gentle: { label: 'やさしい', cls: 'gentle' },
+    normal: { label: '普通',     cls: 'normal' },
+    strict: { label: '厳しい',   cls: 'strict' },
+    dos:    { label: 'ドS',      cls: 'dos'    },
+  };
+
+  function selectMode(btn) {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedMode = btn.dataset.mode;
+  }
+
+  function showSection(id) {
+    ['input-section', 'loading-section', 'result-section'].forEach(s => {
+      document.getElementById(s).style.display = s === id ? 'block' : 'none';
+    });
+  }
+
+  function startLoading() {
+    showSection('loading-section');
+    let i = 0;
+    const el = document.getElementById('loading-msg');
+    el.innerHTML = `<span class="loading-dots">${LOADING_MESSAGES[0]}</span>`;
+    loadingInterval = setInterval(() => {
+      i = (i + 1) % LOADING_MESSAGES.length;
+      el.style.opacity = '0';
+      setTimeout(() => {
+        el.innerHTML = `<span class="loading-dots">${LOADING_MESSAGES[i]}</span>`;
+        el.style.opacity = '1';
+      }, 300);
+    }, 2000);
+  }
+
+  function stopLoading() {
+    clearInterval(loadingInterval);
+  }
+
+  async function generate() {
+    const input = document.getElementById('sin-input').value.trim();
+    if (!input) {
+      alert('やっちまったことを入力してくださいでやんす');
+      return;
+    }
+
+    document.getElementById('generate-btn').disabled = true;
+    startLoading();
+
+    try {
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ input, mode: selectedMode }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || `サーバーエラー: ${res.status}`);
+      }
+
+      const data = await res.json();
+      stopLoading();
+      renderResult(input, data);
+
+    } catch (e) {
+      stopLoading();
+      showSection('input-section');
+      document.getElementById('generate-btn').disabled = false;
+      alert('エラーが発生したでやんす：\n' + e.message);
+    }
+  }
+
+  function renderResult(input, data) {
+    document.getElementById('display-input').textContent = input;
+    const m = MODE_LABELS[selectedMode];
+    const badge = document.getElementById('result-mode-badge');
+    badge.textContent = m.label;
+    badge.className = 'mode-badge ' + m.cls;
+    document.getElementById('result-title').textContent = data.title;
+    document.getElementById('result-lyrics').textContent = data.lyrics;
+    document.getElementById('result-comment').textContent = data.comment;
+    document.getElementById('result-action').textContent = data.action;
+    currentLyrics = data.lyrics;
+
+    const scoreConfig = [
+      { key: '禅度', color: 'high' },
+      { key: '韻度', color: '' },
+      { key: '善度', color: 'high' },
+      { key: '煩悩度', color: 'bonno' },
+      { key: '成仏度', color: 'high', full: true },
+    ];
+
+    const grid = document.getElementById('scores-grid');
+    grid.innerHTML = '';
+    scoreConfig.forEach(cfg => {
+      const val = data.scores[cfg.key] ?? 0;
+      const div = document.createElement('div');
+      div.className = 'score-item' + (cfg.full ? ' full-width' : '');
+      div.innerHTML = `
+        <div class="score-label">${cfg.key}</div>
+        <div class="score-value">${val}<span>点</span></div>
+        <div class="score-bar"><div class="score-fill ${cfg.color}" style="width:0%" data-val="${val}"></div></div>
+      `;
+      grid.appendChild(div);
+    });
+
+    showSection('result-section');
+
+    setTimeout(() => {
+      document.querySelectorAll('.score-fill').forEach(el => {
+        el.style.width = el.dataset.val + '%';
+      });
+    }, 100);
+
+    isPlaying = false;
+    updatePlayBtn();
+  }
+
+  function getMaleJaVoice() {
+    const voices = window.speechSynthesis.getVoices();
+    return voices.find(v => v.lang.startsWith('ja') && /keita|male|men|haruto/i.test(v.name))
+        || voices.find(v => v.lang.startsWith('ja'));
+  }
+
+  function speak(text, rate, pitch, onEnd) {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ja-JP';
+    u.rate = rate;
+    u.pitch = pitch;
+    u.volume = 1;
+    const v = getMaleJaVoice();
+    if (v) u.voice = v;
+    u.onend = onEnd || null;
+    u.onerror = () => { isPlaying = false; updatePlayBtn(); };
+    window.speechSynthesis.speak(u);
+    return u;
+  }
+
+  function togglePlay() {
+    if (isPlaying) {
+      window.speechSynthesis.cancel();
+      isPlaying = false;
+      updatePlayBtn();
+      return;
+    }
+
+    isPlaying = true;
+    updatePlayBtn();
+
+    const lines = currentLyrics.split('\n').filter(l => l.trim());
+
+    speak('合掌。では、あなたの煩悩を成仏させます。', 0.75, 0.6, () => {
+      setTimeout(() => rapLines(lines, 0), 600);
+    });
+  }
+
+  function rapLines(lines, idx) {
+    if (!isPlaying || idx >= lines.length) {
+      isPlaying = false;
+      updatePlayBtn();
+      return;
+    }
+
+    speak(lines[idx], 1.15, 0.7, () => {
+      setTimeout(() => rapLines(lines, idx + 1), 180);
+    });
+  }
+
+  function updatePlayBtn() {
+    document.getElementById('play-icon').textContent = isPlaying ? '⏹' : '▶';
+    document.getElementById('play-label').textContent = isPlaying ? '停止する' : '合掌して聴く';
+    document.getElementById('play-btn').classList.toggle('playing', isPlaying);
+  }
+
+  function retry() {
+    window.speechSynthesis.cancel();
+    isPlaying = false;
+    document.getElementById('sin-input').value = '';
+    document.getElementById('generate-btn').disabled = false;
+    showSection('input-section');
+  }
+
+  // 初期化
+  window.addEventListener('load', () => {
+    showSection('input-section');
+    window.speechSynthesis.getVoices();
+  });
+</script>
+
+</body>
+</html>
